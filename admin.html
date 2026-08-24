@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة توسيم | Tawseem Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@400;600;700;900&family=Archivo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FBF6EA; --cream-2:#F3EAD6; --cream-3:#EFE4CB;
+  --ink:#0F0F0E; --muted:#6E675C; --mint:#97CDBD; --mint-deep:#6FB3A0;
+  --sand:#C9A96A; --line:rgba(15,15,14,.12); --red:#B4462F;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;letter-spacing:normal;word-spacing:normal}
+.top .brand b{letter-spacing:.12em!important}
+body{font-family:'Tajawal','Cairo','Segoe UI',system-ui,sans-serif;background:var(--cream-2);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,textarea{font:inherit}
+svg{display:block}
+:focus-visible{outline:2.5px solid var(--ink);outline-offset:2px;border-radius:6px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:999px;
+  background:var(--ink);color:var(--cream);font-weight:800;font-size:15px;transition:transform .25s var(--ease),background .25s}
+.btn:hover{transform:translateY(-2px);background:var(--mint-deep);color:#fff}
+.btn.small{padding:9px 16px;font-size:13.5px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.ghost:hover{background:var(--ink);color:var(--cream);box-shadow:none}
+
+/* تسجيل الدخول */
+.login{min-height:100svh;display:grid;place-items:center;padding:24px;background:var(--cream)}
+.login .card{width:min(400px,100%);background:var(--cream-2);border-radius:28px;padding:34px;display:grid;gap:14px}
+.mark{width:56px;height:56px;margin-bottom:6px}
+.login h1{font-size:26px;font-weight:900;line-height:1.3}
+.login p{color:var(--muted);font-weight:600;font-size:14.5px}
+.fld{display:grid;gap:6px}
+.fld label{font-weight:800;font-size:13px}
+.fld input,.panel input{padding:13px 15px;border-radius:14px;background:var(--cream);border:none;
+  box-shadow:inset 0 0 0 1.5px var(--line);font-size:15px;font-weight:600}
+.fld input:focus,.panel input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
+.panel input{width:100%;border-radius:14px;background:var(--cream-2);border:none;box-shadow:inset 0 0 0 1.5px var(--line);font-size:15px;font-weight:600}
+.panel .fld label{font-weight:800;font-size:13px}
+.err{color:var(--red);font-weight:800;font-size:13.5px;min-height:18px}
+.mode-pill{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--muted);
+  background:var(--cream);padding:6px 12px;border-radius:999px;width:fit-content}
+.mode-pill i{width:8px;height:8px;border-radius:50%;background:var(--sand);display:block}
+.mode-pill.on i{background:var(--mint-deep)}
+
+/* التطبيق */
+#app{display:none;min-height:100svh;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;
+  background:var(--ink);color:var(--cream);position:sticky;top:0;z-index:20}
+.top .brand{display:flex;align-items:center;gap:10px}
+.top .brand svg{width:26px;height:26px}
+.top .brand b{font-family:'Archivo';font-weight:900;font-size:17px;letter-spacing:.12em}
+.top nav{display:flex;gap:4px;overflow-x:auto;max-width:100%;background:rgba(251,246,234,.1);padding:4px;border-radius:999px}
+.top nav button{padding:8px 14px;white-space:nowrap;flex:none;border-radius:999px;font-weight:800;font-size:14px;color:rgba(251,246,234,.65);transition:.25s}
+.top nav button.on{background:var(--cream);color:var(--ink)}
+.top .out{font-weight:800;font-size:14px;color:rgba(251,246,234,.7)}
+
+.page{display:none;flex:1}
+.page.on{display:block}
+
+/* المحادثات */
+.chatwrap{display:grid;grid-template-columns:1fr;height:calc(100svh - 62px)}
+@media(min-width:860px){.chatwrap{grid-template-columns:330px 1fr}}
+.list{background:var(--cream);border-inline-end:1px solid var(--line);overflow-y:auto}
+.list h3{padding:18px 20px 10px;font-size:13px;font-weight:900;color:var(--muted)}
+.conv{width:100%;text-align:start;padding:15px 20px;border-bottom:1px solid var(--line);display:grid;gap:4px;transition:background .2s}
+.conv:hover{background:var(--cream-2)}
+.conv.on{background:var(--cream-3)}
+.conv .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.conv b{font-weight:800;font-size:15.5px}
+.conv .time{font-size:11.5px;color:var(--muted);font-weight:700}
+.conv .last{color:var(--muted);font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv .tel{font-size:12.5px;font-weight:700;color:var(--mint-deep);direction:ltr;unicode-bidi:plaintext}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mint-deep);flex:none}
+.pane{display:flex;flex-direction:column;background:var(--cream-2);min-height:0}
+.pane-head{padding:14px 20px;background:var(--cream);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pane-head b{font-size:16.5px;font-weight:800}
+.pane-head span{color:var(--muted);font-size:13.5px;font-weight:700;direction:ltr;unicode-bidi:plaintext}
+.stream{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:9px}
+.m{max-width:74%;padding:10px 15px;border-radius:17px;font-size:14.5px;font-weight:600;line-height:1.6}
+.m.them{align-self:flex-start;background:var(--cream);border-end-start-radius:5px}
+.m.me{align-self:flex-end;background:var(--ink);color:var(--cream);border-end-end-radius:5px}
+.m time{display:block;font-size:10.5px;opacity:.55;margin-top:3px;font-weight:600}
+.reply{display:flex;gap:9px;padding:13px;background:var(--cream);border-top:1px solid var(--line)}
+.reply input{flex:1;min-width:0;padding:13px 17px;border-radius:999px;background:var(--cream-2);border:none;font-size:15px;font-weight:600}
+.reply input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
+.reply button{flex:none;width:47px;height:47px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center}
+.reply button svg{width:20px;height:20px}
+.blank{flex:1;display:grid;place-items:center;color:var(--muted);font-weight:700;padding:40px;text-align:center}
+
+/* لوحة الأرقام */
+.dash{padding:26px 20px;max-width:1100px;margin-inline:auto;display:grid;gap:16px}
+.kpis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.kpi{background:var(--cream);border-radius:22px;padding:24px}
+.kpi b{display:block;font-family:'Archivo';font-weight:900;font-size:44px;line-height:1;letter-spacing:-.02em}
+.kpi span{color:var(--muted);font-weight:700;font-size:14px}
+.panel{background:var(--cream);border-radius:22px;padding:24px}
+.panel h3{font-size:17px;font-weight:900;margin-bottom:14px}
+.rv{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:5px}
+.rv:first-of-type{border-top:none}
+.rv .st{color:var(--sand);font-weight:900;font-size:14px}
+.rv .tx{color:var(--muted);font-weight:600;font-size:14.5px}
+.rv .nm{font-weight:800;font-size:14px}
+.hint{color:var(--muted);font-weight:600;font-size:13.5px}
+.grid2{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
+.lead{padding:16px 0;border-top:1px solid var(--line);display:grid;gap:5px}
+.lead:first-of-type{border-top:none}
+.lead .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lead b{font-weight:800;font-size:16px}
+.lead .tel{font-weight:800;font-size:14px;color:var(--mint-deep);direction:ltr;unicode-bidi:plaintext}
+.lead .row{color:var(--muted);font-weight:600;font-size:14.5px}
+.lead .tag{background:var(--cream-3);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800}
+</style>
+</head>
+<body>
+
+<svg style="display:none">
+  <symbol id="mark" viewBox="0 0 100 100"><path d="M64 12H16a4 4 0 0 0-4 4v68a4 4 0 0 0 4 4h68a4 4 0 0 0 4-4V36L64 12Z" fill="currentColor"/><path d="M64 12v20a4 4 0 0 0 4 4h20" fill="#97CDBD"/><circle cx="50" cy="60" r="11" fill="#FBF6EA"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path fill="currentColor" d="M3.2 20.4 21.4 12 3.2 3.6l.02 6.53L15.2 12 3.22 13.87 3.2 20.4Z"/></symbol>
+</svg>
+
+<!-- ============ تسجيل الدخول ============ -->
+<div class="login" id="login">
+  <div class="card">
+    <svg class="mark" style="color:var(--ink)"><use href="#mark"/></svg>
+    <h1>لوحة تحكم توسيم</h1>
+    <p>سجّل الدخول للرد على العملاء ومتابعة الزوار والتقييمات.</p>
+    <div class="mode-pill" id="mode-pill"><i></i><span>جارٍ التحقق…</span></div>
+    <div class="fld" id="fld-email">
+      <label for="em">البريد الإلكتروني</label>
+      <input id="em" type="email" dir="ltr" placeholder="admin@tawseem.sa">
+    </div>
+    <div class="fld">
+      <label for="pw" id="pw-label">كلمة المرور</label>
+      <input id="pw" type="password" dir="ltr" placeholder="••••••••">
+    </div>
+    <div class="err" id="err"></div>
+    <button class="btn" id="do-login">دخول</button>
+  </div>
+</div>
+
+<!-- ============ اللوحة ============ -->
+<div id="app">
+  <div class="top">
+    <div class="brand"><svg style="color:var(--cream)"><use href="#mark"/></svg><b>TAWSEEM</b></div>
+    <nav>
+      <button class="on" data-page="chats">المحادثات</button>
+      <button data-page="leads">الطلبات</button>
+      <button data-page="dash">الزوار والتقييمات</button>
+      <button data-page="settings">الإعدادات</button>
+    </nav>
+    <button class="out" id="logout">خروج</button>
+  </div>
+
+  <div class="page on" id="page-chats">
+    <div class="chatwrap">
+      <div class="list" id="list"><h3>المحادثات</h3></div>
+      <div class="pane" id="pane">
+        <div class="blank">اختر محادثة من القائمة للرد على العميل.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-leads">
+    <div class="dash">
+      <div class="panel">
+        <h3>طلبات عروض الأسعار</h3>
+        <div id="lead-list"><div class="hint">لا توجد طلبات بعد.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-settings">
+    <div class="dash">
+      <div class="panel">
+        <h3>بيانات التواصل</h3>
+        <div class="grid2">
+          <div class="fld"><label>رقم الاتصال (بصيغة دولية)</label><input id="s-phone" dir="ltr" placeholder="+966500000000"></div>
+          <div class="fld"><label>الرقم كما يظهر للزائر</label><input id="s-phoneText" dir="ltr" placeholder="+966 50 000 0000"></div>
+          <div class="fld"><label>واتساب (أرقام فقط بدون +)</label><input id="s-whatsapp" dir="ltr" placeholder="966500000000"></div>
+          <div class="fld"><label>إنستقرام</label><input id="s-instagram" dir="ltr" placeholder="@tawseem.sa"></div>
+          <div class="fld"><label>البريد الإلكتروني</label><input id="s-email" dir="ltr" placeholder="info@tawseem.sa"></div>
+          <div class="fld"><label>السجل التجاري (عربي)</label><input id="s-cr-ar" placeholder="سجل تجاري: 0000000000"></div>
+          <div class="fld"><label>Commercial registration (EN)</label><input id="s-cr-en" dir="ltr" placeholder="CR No. 0000000000"></div>
+          <div class="fld"><label>العنوان (عربي)</label><input id="s-address-ar" placeholder="الرياض، المملكة العربية السعودية"></div>
+          <div class="fld"><label>Address (EN)</label><input id="s-address-en" dir="ltr" placeholder="Riyadh, Saudi Arabia"></div>
+          <div class="fld"><label>أوقات العمل (عربي)</label><input id="s-hours-ar" placeholder="الأحد – الخميس · ٩ص – ٦م"></div>
+          <div class="fld"><label>Working hours (EN)</label><input id="s-hours-en" dir="ltr" placeholder="Sun – Thu · 9AM – 6PM"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>نصوص الواجهة</h3>
+        <div class="grid2">
+          <div class="fld"><label>العنوان الرئيسي (عربي)</label><input id="s-hero-ar" placeholder="شركة النجاح"></div>
+          <div class="fld"><label>Hero title (EN)</label><input id="s-hero-en" dir="ltr" placeholder="The success company"></div>
+          <div class="fld" style="grid-column:1/-1"><label>السطر التعريفي (عربي)</label><input id="s-lede-ar"></div>
+          <div class="fld" style="grid-column:1/-1"><label>Intro line (EN)</label><input id="s-lede-en" dir="ltr"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn" id="s-save">حفظ ونشر على الموقع</button>
+        <span class="hint" id="s-msg"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-dash">
+    <div class="dash">
+      <div class="kpis">
+        <div class="kpi"><b id="k-visits">—</b><span>إجمالي زوار الموقع</span></div>
+        <div class="kpi"><b id="k-avg">—</b><span>متوسط التقييم من ٥</span></div>
+        <div class="kpi"><b id="k-count">—</b><span>عدد التقييمات</span></div>
+        <div class="kpi"><b id="k-chats">—</b><span>عدد المحادثات</span></div>
+        <div class="kpi"><b id="k-leads">—</b><span>طلبات عروض الأسعار</span></div>
+      </div>
+      <div class="panel">
+        <h3>آخر التقييمات</h3>
+        <div id="rv-list"><div class="hint">لا توجد تقييمات بعد.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   انسخ هنا نفس بيانات Firebase الموجودة في index.html
+   ============================================================ */
+const FIREBASE = {
+  apiKey:            "",
+  authDomain:        "",
+  projectId:         "",
+  storageBucket:     "",
+  messagingSenderId: "",
+  appId:             ""
+};
+/* يُستخدم فقط في الوضع التجريبي (بدون Firebase) */
+const DEMO_PASSCODE = "tawseem2026";
+
+const MEM={};
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return (k in MEM)?MEM[k]:null}},
+          set(k,v){try{localStorage.setItem(k,v)}catch(e){MEM[k]=v}}};
+const J={get(k,d){try{const v=JSON.parse(LS.get(k));return (v===null||v===undefined)?d:v}catch(e){return d}},
+         set(k,v){LS.set(k,JSON.stringify(v))}};
+const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ms  = v => (v && typeof v.toMillis==="function") ? v.toMillis() : (typeof v==="number"?v:Date.now());
+const fmt = v => { try{ return new Intl.DateTimeFormat("ar-SA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(v)); }catch(e){ return ""; } };
+const time= v => { try{ return new Intl.DateTimeFormat("ar-SA",{hour:"2-digit",minute:"2-digit"}).format(new Date(v)); }catch(e){ return ""; } };
+
+let MODE="local", F=null, DB=null, AUTH=null, AM=null;
+
+(async ()=>{
+  const pill = document.getElementById("mode-pill");
+  if(FIREBASE.apiKey){
+    try{
+      const base="https://www.gstatic.com/firebasejs/10.12.5/";
+      const [appM,fsM,authM]=await Promise.all([
+        import(base+"firebase-app.js"),
+        import(base+"firebase-firestore.js"),
+        import(base+"firebase-auth.js")
+      ]);
+      const app=appM.initializeApp(FIREBASE);
+      F=fsM; DB=fsM.getFirestore(app); AM=authM; AUTH=authM.getAuth(app); MODE="cloud";
+      pill.classList.add("on");
+      pill.querySelector("span").textContent="متصل بقاعدة البيانات";
+      authM.onAuthStateChanged(AUTH,u=>{ if(u && !u.isAnonymous) start(); });
+    }catch(e){
+      pill.querySelector("span").textContent="تعذّر الاتصال — وضع تجريبي";
+      console.warn(e);
+    }
+  }else{
+    pill.querySelector("span").textContent="وضع تجريبي (بيانات هذا الجهاز فقط)";
+    document.getElementById("fld-email").style.display="none";
+    document.getElementById("pw-label").textContent="رمز الدخول";
+  }
+})();
+
+document.getElementById("do-login").onclick = async ()=>{
+  const err=document.getElementById("err");
+  const pw=document.getElementById("pw").value.trim();
+  err.textContent="";
+  if(MODE==="cloud"){
+    try{ await AM.signInWithEmailAndPassword(AUTH,document.getElementById("em").value.trim(),pw); }
+    catch(e){ err.textContent="بيانات الدخول غير صحيحة."; }
+  }else{
+    if(pw===DEMO_PASSCODE) start();
+    else err.textContent="رمز الدخول غير صحيح.";
+  }
+};
+document.getElementById("pw").addEventListener("keydown",e=>{ if(e.key==="Enter") document.getElementById("do-login").click(); });
+document.getElementById("logout").onclick = async ()=>{
+  if(MODE==="cloud" && AUTH) await AM.signOut(AUTH);
+  location.reload();
+};
+
+document.querySelectorAll(".top nav button").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll(".top nav button").forEach(x=>x.classList.toggle("on",x===b));
+    document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="page-"+b.dataset.page));
+  };
+});
+
+/* ============ تشغيل اللوحة ============ */
+let CHATS=[], CURRENT=null, unsubMsgs=null;
+
+function start(){
+  document.getElementById("login").style.display="none";
+  document.getElementById("app").style.display="flex";
+  watchChats(); watchLeads(); watchSettings(); watchStats();
+}
+
+function watchChats(){
+  if(MODE==="cloud"){
+    const {collection,query,orderBy,limit,onSnapshot}=F;
+    onSnapshot(query(collection(DB,"chats"),orderBy("at","desc"),limit(80)),snap=>{
+      CHATS=snap.docs.map(d=>({id:d.id,...d.data(),at:ms(d.data().at)}));
+      paintList();
+    });
+  }else{
+    const read=()=>{
+      const idx=J.get("tw_chats",{});
+      CHATS=Object.keys(idx).map(k=>({id:k,...idx[k]})).sort((a,b)=>b.at-a.at);
+      paintList();
+      if(CURRENT) paintStream(J.get("tw_chat_"+CURRENT,[]));
+    };
+    read(); setInterval(read,1200);
+  }
+}
+
+function paintList(){
+  const el=document.getElementById("list");
+  el.innerHTML='<h3>المحادثات ('+CHATS.length+')</h3>'+
+    (CHATS.length?"":'<div class="hint" style="padding:0 20px">لا توجد رسائل بعد.</div>')+
+    CHATS.map(c=>
+      '<button class="conv'+(c.id===CURRENT?" on":"")+'" data-id="'+c.id+'">'+
+        '<div class="row"><b>'+esc(c.name||"زائر")+'</b>'+
+          (c.unread?'<span class="dot"></span>':'<span class="time">'+time(c.at)+'</span>')+
+        '</div>'+
+        '<div class="last">'+esc(c.last||"")+'</div>'+
+        (c.phone?'<div class="tel">'+esc(c.phone)+'</div>':'')+
+        (c.email?'<div class="last" style="font-size:12.5px">'+esc(c.email)+'</div>':'')+
+      '</button>').join("");
+  el.querySelectorAll(".conv").forEach(b=>b.onclick=()=>openConv(b.dataset.id));
+  document.getElementById("k-chats").textContent=CHATS.length;
+}
+
+function openConv(id){
+  CURRENT=id; paintList();
+  const c=CHATS.find(x=>x.id===id)||{};
+  document.getElementById("pane").innerHTML=
+    '<div class="pane-head"><div><b>'+esc(c.name||"زائر")+'</b>'+
+      (c.email?'<div style="font-size:13px;color:var(--muted);font-weight:700;direction:ltr;unicode-bidi:plaintext">'+esc(c.email)+'</div>':'')+
+    '</div>'+
+      (c.phone?'<span>'+esc(c.phone)+'</span><a class="btn small ghost" href="https://wa.me/'+esc((c.phone||"").replace(/\D/g,""))+'" target="_blank" rel="noopener">واتساب</a>':'')+
+    '</div>'+
+    '<div class="stream" id="stream"></div>'+
+    '<div class="reply"><input id="rp" type="text" placeholder="اكتب ردك للعميل…">'+
+      '<button id="rp-send" aria-label="إرسال"><svg><use href="#send"/></svg></button></div>';
+  document.getElementById("rp-send").onclick=sendReply;
+  document.getElementById("rp").addEventListener("keydown",e=>{ if(e.key==="Enter") sendReply(); });
+
+  if(MODE==="cloud"){
+    const {collection,query,orderBy,onSnapshot,doc,updateDoc}=F;
+    if(unsubMsgs) unsubMsgs();
+    unsubMsgs=onSnapshot(query(collection(DB,"chats",id,"messages"),orderBy("at")),snap=>{
+      paintStream(snap.docs.map(d=>({...d.data(),at:ms(d.data().at)})));
+    });
+    updateDoc(doc(DB,"chats",id),{unread:false}).catch(()=>{});
+  }else{
+    paintStream(J.get("tw_chat_"+id,[]));
+    const idx=J.get("tw_chats",{});
+    if(idx[id]){ idx[id].unread=false; J.set("tw_chats",idx); }
+  }
+}
+
+function paintStream(list){
+  const el=document.getElementById("stream");
+  if(!el) return;
+  el.innerHTML=list.map(m=>
+    '<div class="m '+(m.from==="admin"?"me":"them")+'">'+esc(m.text)+
+    '<time>'+time(m.at)+'</time></div>').join("");
+  el.scrollTop=el.scrollHeight;
+}
+
+async function sendReply(){
+  const inp=document.getElementById("rp");
+  const text=inp.value.trim();
+  if(!text||!CURRENT) return;
+  inp.value="";
+  if(MODE==="cloud"){
+    const {collection,addDoc,doc,setDoc,serverTimestamp}=F;
+    await addDoc(collection(DB,"chats",CURRENT,"messages"),{text,from:"admin",at:serverTimestamp()});
+    await setDoc(doc(DB,"chats",CURRENT),{last:text,at:serverTimestamp(),unread:false},{merge:true});
+  }else{
+    const arr=J.get("tw_chat_"+CURRENT,[]);
+    arr.push({text,from:"admin",at:Date.now()});
+    J.set("tw_chat_"+CURRENT,arr);
+    const idx=J.get("tw_chats",{});
+    if(idx[CURRENT]){ idx[CURRENT].last=text; idx[CURRENT].at=Date.now(); idx[CURRENT].unread=false; J.set("tw_chats",idx); }
+    paintStream(arr);
+  }
+}
+
+/* ============ الطلبات ============ */
+function watchLeads(){
+  const paint = list=>{
+    document.getElementById("k-leads").textContent = list.length;
+    const box = document.getElementById("lead-list");
+    box.innerHTML = list.length ? list.map(l=>
+      '<div class="lead"><div class="hd"><b>'+esc(l.name||"—")+'</b>'+
+        '<span class="hint">'+fmt(l.at)+'</span></div>'+
+      (l.phone?'<div class="tel">'+esc(l.phone)+'</div>':'')+
+      (l.need?'<div class="row">المطلوب: '+esc(l.need)+'</div>':'')+
+      (l.qty?'<div class="row">الكمية: '+esc(l.qty)+'</div>':'')+
+      (l.note?'<div class="row">ملاحظات: '+esc(l.note)+'</div>':'')+
+      (l.phone?'<div style="margin-top:6px"><a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/'+esc(String(l.phone).replace(/\D/g,""))+'">رد عبر واتساب</a></div>':'')+
+      '</div>').join("") : '<div class="hint">لا توجد طلبات بعد.</div>';
+  };
+  if(MODE==="cloud"){
+    const {collection,query,orderBy,limit,onSnapshot}=F;
+    onSnapshot(query(collection(DB,"leads"),orderBy("at","desc"),limit(100)),
+      s=>paint(s.docs.map(d=>({...d.data(),at:ms(d.data().at)}))));
+  }else{
+    const read=()=>paint(J.get("tw_leads",[]).slice().sort((a,b)=>b.at-a.at));
+    read(); setInterval(read,2000);
+  }
+}
+
+/* ============ الإعدادات ============ */
+const SFIELDS=["phone","phoneText","whatsapp","instagram","email"];
+function fillSettings(c){
+  c=c||{};
+  SFIELDS.forEach(k=>{ const e=document.getElementById("s-"+k); if(e && document.activeElement!==e) e.value=c[k]||""; });
+  const pair=(id,obj)=>{
+    ["ar","en"].forEach(l=>{
+      const e=document.getElementById("s-"+id+"-"+l);
+      if(e && document.activeElement!==e) e.value=(obj&&obj[l])||"";
+    });
+  };
+  pair("cr",c.crNumber); pair("address",c.address); pair("hours",c.hours);
+  pair("hero",c.heroTitle); pair("lede",c.heroLede);
+}
+function readSettings(){
+  const v=id=>{ const e=document.getElementById("s-"+id); return e?e.value.trim():""; };
+  return {
+    phone:v("phone"), phoneText:v("phoneText"), whatsapp:v("whatsapp").replace(/\D/g,""),
+    instagram:v("instagram"), email:v("email"),
+    crNumber:{ar:v("cr-ar"),en:v("cr-en")},
+    address:{ar:v("address-ar"),en:v("address-en")},
+    hours:{ar:v("hours-ar"),en:v("hours-en")},
+    heroTitle:{ar:v("hero-ar"),en:v("hero-en")},
+    heroLede:{ar:v("lede-ar"),en:v("lede-en")}
+  };
+}
+function watchSettings(){
+  if(MODE==="cloud"){
+    const {doc,onSnapshot}=F;
+    onSnapshot(doc(DB,"meta","config"),s=>fillSettings(s.data()||{}));
+  }else{
+    fillSettings(J.get("tw_config",{}));
+  }
+  document.getElementById("s-save").onclick=async ()=>{
+    const msg=document.getElementById("s-msg");
+    const cfg=readSettings();
+    try{
+      if(MODE==="cloud"){
+        const {doc,setDoc}=F;
+        await setDoc(doc(DB,"meta","config"),cfg,{merge:true});
+      }else{
+        J.set("tw_config",cfg);
+      }
+      msg.style.color="var(--mint-deep)";
+      msg.textContent="تم الحفظ — سيظهر التحديث في الموقع خلال ثوانٍ.";
+    }catch(e){
+      msg.style.color="var(--red)";
+      msg.textContent="تعذّر الحفظ. تأكد من صلاحيات قاعدة البيانات.";
+    }
+    setTimeout(()=>msg.textContent="",4000);
+  };
+}
+
+function watchStats(){
+  const paintRv=list=>{
+    document.getElementById("k-count").textContent=list.length;
+    document.getElementById("k-avg").textContent=list.length
+      ? (list.reduce((a,r)=>a+(Number(r.stars)||0),0)/list.length).toFixed(1) : "—";
+    const box=document.getElementById("rv-list");
+    box.innerHTML=list.length? list.slice(0,20).map(r=>
+      '<div class="rv"><div class="st">'+"★".repeat(Number(r.stars)||0)+"☆".repeat(5-(Number(r.stars)||0))+'</div>'+
+      (r.text?'<div class="tx">'+esc(r.text)+'</div>':'')+
+      '<div class="nm">'+esc(r.name||"زائر")+' · <span class="hint">'+fmt(r.at)+'</span></div></div>'
+    ).join("") : '<div class="hint">لا توجد تقييمات بعد.</div>';
+  };
+  if(MODE==="cloud"){
+    const {doc,onSnapshot,collection,query,orderBy,limit}=F;
+    onSnapshot(doc(DB,"meta","stats"),s=>{
+      document.getElementById("k-visits").textContent=((s.data()||{}).visits||0).toLocaleString("en-US");
+    });
+    onSnapshot(query(collection(DB,"reviews"),orderBy("at","desc"),limit(60)),s=>{
+      paintRv(s.docs.map(d=>({...d.data(),at:ms(d.data().at)})));
+    });
+  }else{
+    const read=()=>{
+      document.getElementById("k-visits").textContent=(J.get("tw_visits",0)).toLocaleString("en-US");
+      paintRv(J.get("tw_reviews",[]).slice().sort((a,b)=>b.at-a.at));
+    };
+    read(); setInterval(read,2000);
+  }
+}
+</script>
+</body>
+</html>
